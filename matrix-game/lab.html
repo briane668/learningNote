@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>矩陣原理實驗室</title>
+<meta name="claude:search" content="互動式線性代數教學頁，分五章講解矩陣背後的原理：向量與基底、矩陣乘向量、內積、矩陣相乘、行列式與反矩陣。每章左邊是可以拖動箭頭的方格紙座標平面，右邊是原理說明、即時算式與挑戰題。像一本可以動手玩的線代筆記。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f9ff,#0f1320);--paper:light-dark(#ffffff,#151b2c);--line:light-dark(#d9e2f3,#252f48);--line2:light-dark(#b4c3e3,#3a4768);
+--ink:light-dark(#151c33,#e9edf7);--k:light-dark(#151c33,#e9edf7);--mute:light-dark(#5a6480,#9aa4bd);--g:light-dark(#7d879f,#8792ab);
+--i:light-dark(#e4002b,#ff4d6a);--j:light-dark(#1f5fe0,#6b97ff);--v:light-dark(#e36a00,#ff9a3d);--p:light-dark(#0b8a6c,#35d0a6);
+--house:#ffc83d;--ok:light-dark(#0c7a43,#3fd08a);--bad:light-dark(#c4001f,#ff6a83);
+--itint:light-dark(#fde7eb,#3a1822);--jtint:light-dark(#e6eefe,#17244a);--vtint:light-dark(#fff0e0,#3a2510)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--ink);color:var(--bg);padding-bottom:0}
+header h1{font:900 clamp(32px,5vw,50px)/1.05 "Noto Sans TC",sans-serif;margin:0 0 8px}
+header p{margin:0 0 20px;max-width:64ch;opacity:.85}
+header a{color:var(--house)}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+nav button{flex:none;min-height:48px;padding:6px 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--bg);opacity:.75;font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+nav button b{font-family:"Space Grotesk";margin-right:6px}
+nav button.on{background:var(--bg);color:var(--ink);opacity:1}
+nav button.done b{color:var(--house)}
+nav button.on.done b{color:var(--v)}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px){.stagecol{position:sticky;top:16px}}
+.stage{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:6px;box-shadow:6px 6px 0 var(--ink)}
+svg#sv{display:block;width:100%;aspect-ratio:1;touch-action:none;user-select:none}
+.cap{margin:14px 2px 0;color:var(--mute);font-size:15px}
+.panel h2{font:900 clamp(28px,3.4vw,40px)/1.1 "Noto Sans TC",sans-serif;margin:0 0 12px}
+.theory p{margin:0 0 12px}
+.theory ul{margin:0 0 12px;padding-left:1.2em}
+.theory b{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--house) 55%,transparent) 60%)}
+.ml{border-left:4px solid var(--p);padding:8px 12px;background:color-mix(in srgb,var(--p) 10%,transparent);border-radius:0 10px 10px 0}
+.calc{margin:16px 0;padding:14px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);font-family:"Space Grotesk","Noto Sans TC",sans-serif;overflow-x:auto}
+.calc .ln{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;white-space:nowrap}
+.calc .ln+.ln{border-top:1px dashed var(--line2);padding-top:8px}
+.calc .tag{font:500 14px "Noto Sans TC",sans-serif;color:var(--mute);width:100%}
+.mx{display:inline-grid;grid-template-columns:auto auto;gap:0 .7em;padding:1px .45em;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:5px;text-align:center;vertical-align:middle;line-height:1.35}
+.mx.cv{grid-template-columns:auto}
+.cc>:nth-child(odd){color:var(--i);font-weight:700}.cc>:nth-child(even){color:var(--j);font-weight:700}
+.ci{color:var(--i);font-weight:700}.cj{color:var(--j);font-weight:700}.cvv{color:var(--v);font-weight:700}.cp{color:var(--p);font-weight:700}
+.mx .hl{background:var(--house);color:#151c33;border-radius:4px}
+.modes{display:flex;gap:0;margin:4px 0 14px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;width:fit-content;max-width:100%}
+.modes button{min-height:44px;padding:0 18px;border:0;background:var(--paper);color:var(--ink);font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.modes button.on{background:var(--ink);color:var(--bg)}
+.ctl{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.st{display:flex;align-items:center;gap:4px}
+.st label{font-weight:700;margin-right:4px;white-space:nowrap}
+.st button{flex:none;width:38px;height:44px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 20px/1 "Space Grotesk";cursor:pointer}
+input[type=number]{width:72px;height:44px;text-align:center;font:700 18px "Space Grotesk",sans-serif;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink)}
+input.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper))}
+input.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
+.mbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mlab{font:700 20px "Space Grotesk";width:2.2em}
+.mgrid{display:grid;grid-template-columns:auto auto;gap:6px 10px;padding:6px 10px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:8px}
+.mgrid .st.hl input{background:var(--house);color:#151c33}
+.cells{display:inline-grid;grid-template-columns:auto auto;gap:6px 10px;padding:6px 10px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:8px}
+.cells button{min-width:72px;height:44px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:700 18px "Space Grotesk";cursor:pointer}
+.cells button.on{background:var(--house);color:#151c33}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--j);outline-offset:2px}
+.quiz{padding:16px;border-radius:12px;border:2px solid var(--ink);background:var(--vtint)}
+.quiz .qh{display:flex;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:8px}
+.pips{display:flex;gap:4px}.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.pips i.d{background:var(--ink)}
+.quiz p{margin:0 0 12px}
+.fb{margin-top:12px;font-weight:500}
+.fb.ok{padding:12px 14px;border-radius:10px;background:var(--house);color:#151c33}
+.fb.no{color:var(--bad)}
+[hidden]{display:none!important}
+.map{background:var(--ink);color:var(--bg)}
+.map h2{font:900 clamp(24px,3vw,32px)/1.1 "Noto Sans TC",sans-serif;margin:0 0 18px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow div{border-top:4px solid var(--house);padding-top:10px}
+.flow b{display:block;font:700 28px/1.1 "Space Grotesk",sans-serif;color:var(--house);margin-bottom:4px}
+.flow p{margin:0;opacity:.85;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>矩陣原理實驗室</h1>
+  <p>不背公式，看它怎麼動。每一章先講原理，再讓你拖動箭頭、即時看算式怎麼變化，最後用挑戰題確認自己真的懂了。</p>
+  <nav id="nav" aria-label="章節"></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="stagecol">
+    <div class="stage"><svg id="sv" aria-label="互動座標平面"></svg></div>
+    <p class="cap" id="cap"></p>
+  </section>
+  <section class="panel">
+    <h2 id="ttl"></h2>
+    <div class="theory" id="theory"></div>
+    <div class="calc" id="calc" aria-live="polite"></div>
+    <div class="modes" role="tablist">
+      <button type="button" id="mFree" class="on">自由實驗</button>
+      <button type="button" id="mQuiz">挑戰</button>
+    </div>
+    <div id="ctl" class="ctl"></div>
+  </section>
+</div></main>
+
+<section class="band map"><div class="wrap">
+  <h2>五章其實是同一個故事</h2>
+  <div class="flow">
+    <div><b>v = x î + y ĵ</b><p>座標是一份食譜：各走幾步基底。</p></div>
+    <div><b>M v</b><p>矩陣換掉基底，食譜不變：x·第一欄 + y·第二欄。</p></div>
+    <div><b>a · b</b><p>內積是投影。矩陣每一列和 v 的內積，就是輸出的一個分量。</p></div>
+    <div><b>A B</b><p>先做 B 再做 A。每一格都是 A 的一列和 B 的一欄的內積。</p></div>
+    <div><b>det, M⁻¹</b><p>面積縮放的倍數；det ≠ 0 才能倒帶回去。</p></div>
+  </div>
+</div></section>
+
+<script>
+{
+/* ---------- math ---------- */
+const R=4.5;
+const fmt=x=>{const r=Math.round(x*100)/100;return Object.is(r,-0)?'0':String(r).replace('-','−')};
+const pn=x=>x<0?`(${fmt(x)})`:fmt(x);
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]],sc=(p,k)=>[p[0]*k,p[1]*k],dot=(p,q)=>p[0]*q[0]+p[1]*q[1],len=p=>Math.hypot(p[0],p[1]);
+const mul=(A,B)=>[A[0]*B[0]+A[1]*B[2],A[0]*B[1]+A[1]*B[3],A[2]*B[0]+A[3]*B[2],A[2]*B[1]+A[3]*B[3]];
+const ap=(A,p)=>[A[0]*p[0]+A[1]*p[1],A[2]*p[0]+A[3]*p[1]];
+const det=A=>A[0]*A[3]-A[1]*A[2];
+const col=(M,j)=>j?[M[1],M[3]]:[M[0],M[2]];
+const rowv=(M,i)=>i?[M[2],M[3]]:[M[0],M[1]];
+const near=(a,b)=>Math.abs(a-b)<1e-6;
+const eqv=(p,q)=>near(p[0],q[0])&&near(p[1],q[1]);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pt=p=>`(${fmt(p[0])}, ${fmt(p[1])})`;
+
+/* ---------- html math ---------- */
+const mx=(M,cls='',hl=[])=>`<span class="mx ${cls}">${M.map((v,k)=>`<span class="${hl.includes(k)?'hl':''}">${v==null?'?':fmt(v)}</span>`).join('')}</span>`;
+const cv=(v,cls='')=>`<span class="mx cv ${cls}">${v.map(x=>`<span>${x==null?'?':fmt(x)}</span>`).join('')}</span>`;
+const ln=(s,tag='')=>`<div class="ln">${tag?`<span class="tag">${tag}</span>`:''}${s}</div>`;
+
+/* ---------- svg plane ---------- */
+const $=id=>document.getElementById(id);
+const sv=$('sv');
+const NV='vector-effect="non-scaling-stroke"';
+sv.setAttribute('viewBox',`${-R} ${-R} ${2*R} ${2*R}`);
+sv.innerHTML='<defs>'+['i','j','v','g','p','k'].map(c=>`<marker id="m-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`).join('')+
+ `</defs><g transform="scale(1,-1)"><g id="gr"></g><g id="dy"></g><g id="hd"></g></g><g id="lb" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-weight="700" font-size=".4"></g>`;
+{
+  let s='';
+  for(let k=-5;k<=5;k++)s+=`<line x1="${k}" y1="-5" x2="${k}" y2="5" stroke="var(--line)" ${NV}/><line x1="-5" y1="${k}" x2="5" y2="${k}" stroke="var(--line)" ${NV}/>`;
+  s+=`<line x1="-5" y1="0" x2="5" y2="0" stroke="var(--line2)" stroke-width="2" ${NV}/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--line2)" stroke-width="2" ${NV}/>`;
+  $('gr').innerHTML=s;
+}
+const O=[0,0];
+const Ar=(p,q,c,w=3,ex='')=>len([q[0]-p[0],q[1]-p[1]])<1e-6?'':`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round" marker-end="url(#m-${c})" ${NV} ${ex}/>`;
+const Ln=(p,q,c,w=1,ex='')=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--${c})" stroke-width="${w}" ${NV} ${ex}/>`;
+const Pg=(ps,ex)=>`<polygon points="${ps.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(' ')}" ${NV} ${ex}/>`;
+const Dt=(p,c,r=.09)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="var(--${c})"/>`;
+const Star=p=>Pg(Array.from({length:10},(_,k)=>{const a=Math.PI/2+k*Math.PI/5,r=k%2?.16:.38;return [p[0]+r*Math.cos(a),p[1]+r*Math.sin(a)]}),'fill="var(--house)" stroke="var(--k)" stroke-width="1.5"');
+const Grid=(M,c='g',op=.3)=>{let s='';for(let k=-8;k<=8;k++){s+=Ln(ap(M,[k,-14]),ap(M,[k,14]),c,1,`stroke-opacity="${op}"`)+Ln(ap(M,[-14,k]),ap(M,[14,k]),c,1,`stroke-opacity="${op}"`)}return s};
+const house=[[0,0],[1,0],[1,1],[.5,1.6],[0,1]],win=[[.15,.5],[.45,.5],[.45,.8],[.15,.8]],door=[[.6,0],[.85,0],[.85,.6],[.6,.6]];
+const Tr=(M,ps)=>ps.map(p=>ap(M,p));
+const House=(M,mode)=>mode==='ghost'
+  ?Pg(Tr(M,house),'fill="none" stroke="var(--g)" stroke-width="2" stroke-dasharray="6 5"')
+  :Pg(Tr(M,house),'fill="var(--house)" fill-opacity=".9" stroke="#151c33" stroke-width="2" stroke-linejoin="round"')+Pg(Tr(M,win),'fill="#8fd0ff" stroke="#151c33" stroke-width="1.5"')+Pg(Tr(M,door),'fill="#b0482e" stroke="#151c33" stroke-width="1.5"');
+let LB=[];
+const T=(p,s,c,dx=0,dy=0)=>{LB.push(`<text x="${p[0]+dx}" y="${-(p[1]+dy)+.14}" text-anchor="middle" fill="var(--${c})" stroke="var(--paper)" stroke-width=".12" paint-order="stroke">${s}</text>`)};
+const Tip=(v,s,c,o=O)=>{const n=len(v)||1;T(add(o,v),s,c,v[0]/n*.42,v[1]/n*.42)};
+
+/* ---------- state ---------- */
+let save={};try{save=JSON.parse(localStorage.getItem('mx-lab')||'{}')}catch(e){}
+const S={ch:0,mode:'free',q:null,done:save.done||{}};
+const persist=()=>{try{localStorage.setItem('mx-lab',JSON.stringify({done:S.done}))}catch(e){}};
+
+/* ---------- chapters ---------- */
+const CH=[];
+
+/* 1. 向量是食譜 */
+CH.push({
+ t:'向量是一份食譜',nav:'向量與基底',
+ theory:`<p>平面上每個點，都可以說成「走幾步 <span class="ci">î</span>，再走幾步 <span class="cj">ĵ</span>」。平常說的座標 (2, 1)，意思就是<b>走 2 份 î，再走 1 份 ĵ</b>：</p>
+ <p style="text-align:center;font:700 20px Space Grotesk">v = <span class="ci">x</span>·î + <span class="cj">y</span>·ĵ</p>
+ <p>î 和 ĵ 叫做<b>基底</b>，也就是做菜的材料。x、y 是<b>座標</b>，也就是食譜上的份量。我們習慣的 î = (1, 0)、ĵ = (0, 1) 只是其中一種選擇。</p>
+ <p>拖動紅色 î 和藍色 ĵ 換掉材料，食譜 (x, y) 不變，v 就會跑到別的地方。整張格線也會跟著變形，因為格線本身就是「所有整數食譜」的落點。</p>`,
+ cap:'橘色箭頭是 v。虛線的紅色和藍色箭頭，就是「先走 x 份 î、再走 y 份 ĵ」的路線。',
+ init(){this.V={bi:[1,0],bj:[0,1],x:2,y:1}},
+ hs(){return S.mode==='quiz'?[]:[{c:'i',k:'bi'},{c:'j',k:'bj'}]},
+ v(){const V=this.V;return add(sc(V.bi,V.x),sc(V.bj,V.y))},
+ ctrl(){return `<div class="row">${st('x','x 份 î','ci')}${st('y','y 份 ĵ','cj')}</div>`},
+ calc(){const V=this.V,v=this.v();
+  return ln(`v = <span class="ci">${pn(V.x)}</span>·<span class="ci">${pt(V.bi)}</span> + <span class="cj">${pn(V.y)}</span>·<span class="cj">${pt(V.bj)}</span> = <span class="ci">${pt(sc(V.bi,V.x))}</span> + <span class="cj">${pt(sc(V.bj,V.y))}</span> = <span class="cvv">${pt(v)}</span>`,'食譜 × 材料')},
+ draw(){const V=this.V,xi=sc(V.bi,V.x),v=this.v();let s=Grid([V.bi[0],V.bj[0],V.bi[1],V.bj[1]],'g',.35);
+  if(S.mode==='quiz')s+=Star(this.r.t);
+  s+=Ar(O,xi,'i',2.5,'stroke-dasharray="5 4"')+Ar(xi,v,'j',2.5,'stroke-dasharray="5 4"');
+  s+=Ar(O,V.bi,'i',4)+Ar(O,V.bj,'j',4)+Ar(O,v,'v',4);
+  Tip(V.bi,'î','i');Tip(V.bj,'ĵ','j');Tip(v,'v','v');return s},
+ quiz:{n:3,auto:true,
+  R:[{bi:[1,1],bj:[-1,1],t:[3,1]},{bi:[2,1],bj:[1,2],t:[1,-1]},{bi:[1,0],bj:[1,1],t:[-1,2]}],
+  setup(k){const r=this.R[k],c=CH[0];c.r=r;c.V={bi:r.bi.slice(),bj:r.bj.slice(),x:0,y:0}},
+  ui(){const r=CH[0].r;return `<p>材料換成 <span class="ci">î = ${pt(r.bi)}</span>、<span class="cj">ĵ = ${pt(r.bj)}</span>，固定不能動。<br>調整食譜 x、y，讓 v 走到黃色星星 ★ ${pt(r.t)}。</p><div class="row">${st('x','x','ci')}${st('y','y','cj')}</div>`},
+  check(){const c=CH[0];if(!eqv(c.v(),c.r.t))return null;
+   return {ok:true,msg:`答對了！在這組基底下，★ 的座標是 (${fmt(c.V.x)}, ${fmt(c.V.y)})，不是 ${pt(c.r.t)}。同一個點，換一組基底，座標就不同。你剛剛其實是在解聯立方程式，第 5 章會用反矩陣一步解出來。`}}}
+});
+
+/* 2. 矩陣乘向量 */
+CH.push({
+ t:'矩陣 × 向量',nav:'矩陣乘向量',
+ theory:`<p>矩陣只記錄一件事：<b>î 和 ĵ 被送到哪裡</b>。第一欄是 î 的新位置，第二欄是 ĵ 的新位置。</p>
+ <p>那其他向量呢？第 1 章說過 v = x·î + y·ĵ。變換之後，<b>食譜不變，只是材料換成新的 î、ĵ</b>：</p>
+ <p style="text-align:center;font:700 19px Space Grotesk">M·v = x·(<span class="ci">第一欄</span>) + y·(<span class="cj">第二欄</span>)</p>
+ <p>這就是「線性」的意思：原點不動，格線維持平行且等距，所以只要知道兩支基底箭頭去哪，整個平面怎麼動就決定了。</p>
+ <p>換個方向，一列一列看：輸出的每個分量，剛好等於「矩陣的一列」和 v 的<b>內積</b>（第 3 章）。兩種看法算出來的結果一定相同。</p>
+ <p class="ml">AI 裡的一層神經網路就是 y = W·x：W 的每一列是一個神經元的權重，每個輸出就是那一列和輸入的內積。</p>`,
+ cap:'灰色虛線是原本的 v（可以拖動），橘色是變換後的 M·v。紅、藍虛線就是 x 份第一欄加上 y 份第二欄。',
+ init(){this.V={M:[1,-1,.5,1],v:[2,1]}},
+ hs(){return S.mode==='quiz'?[]:[{c:'i',k:'M',col:0},{c:'j',k:'M',col:1},{c:'g',k:'v'}]},
+ ctrl(){return mgrid('M','M')+`<div class="row">${st('v.0','x','ci')}${st('v.1','y','cj')}</div>`},
+ calc(){const {M,v}=this.V,hide=S.mode==='quiz'&&!S.q.solved,w=ap(M,v);
+  if(hide)return ln(`M·v = x·${cv(col(M,0),'ci')} + y·${cv(col(M,1),'cj')} = ?`,'用欄的看法想想：x 份第一欄加 y 份第二欄');
+  return ln(`${mx(M,'cc')} ${cv(v)} = <span class="ci">${pn(v[0])}</span>·${cv(col(M,0),'ci')} + <span class="cj">${pn(v[1])}</span>·${cv(col(M,1),'cj')} = ${cv(w,'cvv')}`,'欄的看法：用新的材料照同一份食譜')+
+   ln(`第一列 (${fmt(M[0])}, ${fmt(M[1])}) · ${pt(v)} = ${pn(M[0])}×${pn(v[0])} + ${pn(M[1])}×${pn(v[1])} = <span class="cvv">${fmt(w[0])}</span>`,'列的看法：每一列和 v 做內積')+
+   ln(`第二列 (${fmt(M[2])}, ${fmt(M[3])}) · ${pt(v)} = ${pn(M[2])}×${pn(v[0])} + ${pn(M[3])}×${pn(v[1])} = <span class="cvv">${fmt(w[1])}</span>`)},
+ draw(){const {M,v}=this.V,c1=col(M,0),c2=col(M,1),xa=sc(c1,v[0]),w=ap(M,v),hide=S.mode==='quiz'&&!S.q.solved;
+  let s=Grid(M,'g',.35)+Ar(O,v,'g',2.5,'stroke-dasharray="4 4"');Tip(v,'v','g');
+  if(!hide){s+=Ar(O,xa,'i',2.5,'stroke-dasharray="5 4"')+Ar(xa,w,'j',2.5,'stroke-dasharray="5 4"')+Ar(O,w,'v',4);Tip(w,'Mv','v')}
+  s+=Ar(O,c1,'i',4)+Ar(O,c2,'j',4);Tip(c1,'î','i');Tip(c2,'ĵ','j');return s},
+ quiz:{n:4,auto:false,
+  setup(){const c=CH[1];let M;do{M=[ri(-2,2),ri(-2,2),ri(-2,2),ri(-2,2)]}while(!det(M));
+   let v;do{v=[ri(-2,2),ri(-2,2)]}while(!v[0]||!v[1]);c.V={M,v,ans:[null,null]}},
+  ui(){const {M,v}=CH[1].V;return `<p>心算 M·v，圖上會先藏起答案。<br>M = ${mx(M,'cc')}　v = ${cv(v)}</p><div class="row">M·v = ( ${inp('ans.0')} , ${inp('ans.1')} ) <button class="btn pri" type="button" id="chk">檢查</button></div>`},
+  check(){const c=CH[1],w=ap(c.V.M,c.V.v),a=c.V.ans,bad=[0,1].filter(k=>a[k]==null||!near(a[k],w[k]));
+   mark(['ans.0','ans.1'],bad.map(k=>'ans.'+k));
+   if(!bad.length)return {ok:true,msg:`正確！${fmt(c.V.v[0])} 份第一欄加 ${fmt(c.V.v[1])} 份第二欄 = ${pt(w)}。圖上補出了路線。`};
+   return {ok:false,msg:`第 ${bad.map(k=>k+1).join('、')} 個分量不對。提示：第 ${bad[0]+1} 個分量 = 第 ${bad[0]+1} 列和 v 的內積。`}}}
+});
+
+/* 3. 內積 */
+CH.push({
+ t:'內積：投影的長度',nav:'內積',
+ theory:`<p>內積把兩個向量變成一個數字，算法很簡單：<b>對應分量相乘再相加</b>。</p>
+ <p style="text-align:center;font:700 19px Space Grotesk">a·b = a₁b₁ + a₂b₂ = |a| |b| cos θ</p>
+ <p>為什麼兩種算法會一樣？想像從 b 的垂直方向打光，a 在 b 那條線上投下影子。<b>a·b = 影子長度 × |b|</b>，而影子長度正好是 |a|cos θ。</p>
+ <ul><li>大致同方向 → 正數，越對齊越大</li><li>互相垂直 → 0，影子縮成一個點</li><li>大致反方向 → 負數，影子落在反方向</li></ul>
+ <p>圖上的細線是內積的<b>等高線</b>，全都和 b 垂直。a 沿著一條線滑動時，影子不變，所以內積也不變。</p>
+ <p class="ml">在 AI 裡，內積就是「相似度」：搜尋、推薦、注意力機制 (attention) 都靠它來衡量兩個向量有多像。神經元算的 w·x 也是內積。</p>`,
+ cap:'綠色粗線是 a 在 b 方向上的影子（投影）。細線是等高線：同一條線上的 a，和 b 的內積都相同。',
+ init(){this.V={a:[1,2.5],b:[3,1]}},
+ hs(){return S.mode==='quiz'?[{c:'v',k:'a'}]:[{c:'v',k:'a'},{c:'j',k:'b'}]},
+ ctrl(){return `<div class="row">${st('a.0','a₁','cvv')}${st('a.1','a₂','cvv')}</div><div class="row">${st('b.0','b₁','cj')}${st('b.1','b₂','cj')}</div>`},
+ calc(){const {a,b}=this.V,d=dot(a,b),la=len(a),lb=len(b);
+  const th=la&&lb?Math.acos(Math.max(-1,Math.min(1,d/la/lb)))*180/Math.PI:0;
+  const word=!la||!lb?'有一個向量是零向量':near(d,0)?'0：a 和 b 互相垂直':d>0?'正數：a 和 b 大致同方向':'負數：a 和 b 大致反方向';
+  return ln(`a·b = ${pn(a[0])}×${pn(b[0])} + ${pn(a[1])}×${pn(b[1])} = <span class="cvv">${fmt(d)}</span>`,'代數：對應分量相乘再相加')+
+   ln(`|a| |b| cos θ = ${fmt(la)} × ${fmt(lb)} × cos ${fmt(th)}° = <span class="cvv">${fmt(la*lb*Math.cos(th*Math.PI/180))}</span>`,'幾何：長度 × 長度 × 夾角餘弦')+
+   ln(`影子長度 = a·b / |b| = <span class="cp">${lb?fmt(d/lb):'—'}</span>　→　${word}`,'意義')},
+ draw(){const {a,b}=this.V,lb=len(b);let s='';
+  if(lb>1e-6){
+   const u=sc(b,1/lb),pp=[-u[1],u[0]],stp=lb>=2?Math.ceil(lb/2):1;
+   s+=Ln(sc(u,-14),sc(u,14),'j',1.5,'stroke-opacity=".35" stroke-dasharray="2 4"');
+   for(let k=-12*stp;k<=12*stp;k+=stp){const c=sc(u,k/lb);if(len(c)>R*1.5)continue;
+    const on=near(k,dot(a,b));s+=Ln(add(c,sc(pp,-14)),add(c,sc(pp,14)),on?'v':'g',on?2:1,`stroke-opacity="${on?.7:.35}"`);
+    if(k&&Math.abs(c[0])<R-.4&&Math.abs(c[1])<R-.4&&len(add(c,sc(b,-1)))>.7)T(add(c,sc(pp,-.32)),fmt(k),'g')}
+   const f=sc(b,dot(a,b)/lb/lb);
+   s+=Ln(a,f,'k',1.5,'stroke-dasharray="3 3"')+`<line x1="0" y1="0" x2="${f[0]}" y2="${f[1]}" stroke="var(--p)" stroke-width="9" stroke-linecap="round" stroke-opacity=".75" ${NV}/>`+Dt(f,'p',.08);
+  }
+  s+=Ar(O,b,'j',4)+Ar(O,a,'v',4);Tip(a,'a','v');Tip(b,'b','j');return s},
+ quiz:{n:4,auto:true,
+  R:[{b:[2,0],t:4,a:[1,2],m:'b 躺在 x 軸上，a·b 只看 a 的 x 分量。所以只要 a₁ = 2 都對：答案是一整條直線，就是那條亮起來的等高線。'},
+   {b:[1,1],t:0,a:[2,1],m:'內積是 0 就代表垂直。這是線性代數裡最常用的「垂直」判斷方式。'},
+   {b:[2,1],t:-5,a:[1,2],m:'內積是負的：a 指向和 b 相反的那一側，影子落在 b 的反方向。'},
+   {b:[1,2],t:5,a:[3,0],par:true,m:'最短的 a 和 b 同方向：所有長度都拿去產生影子，沒有浪費在垂直方向上。這就是 cos θ = 1 的情況。'}],
+  setup(k){const r=this.R[k],c=CH[2];c.r=r;c.V={a:r.a.slice(),b:r.b.slice()}},
+  ui(){const r=CH[2].r;return `<p>b = ${pt(r.b)} 固定。拖動橘色的 a（或用下面的數字），讓 <b>a·b = ${fmt(r.t)}</b>${r.par?'，而且 a 要<b>盡量短</b>':''}。</p><div class="row">${st('a.0','a₁','cvv')}${st('a.1','a₂','cvv')}</div>`},
+  check(){const c=CH[2],{a,b}=c.V;if(!near(dot(a,b),c.r.t))return null;
+   if(c.r.par&&!near(a[0]*b[1]-a[1]*b[0],0))return {ok:false,msg:`a·b = ${fmt(c.r.t)} 了！但 a 還能更短。`};
+   return {ok:true,msg:c.r.m}}}
+});
+
+/* 4. 矩陣相乘 */
+CH.push({
+ t:'矩陣 × 矩陣',nav:'矩陣相乘',
+ theory:`<p>AB 的意思是<b>先做 B，再做 A</b>。原因是 (AB)v = A(Bv)：B 離 v 比較近，所以先作用。</p>
+ <p>AB 長什麼樣子？由第 2 章，只要追蹤 î 最後落在哪：先被 B 送到 B 的第一欄，再被 A 送一次。所以</p>
+ <p style="text-align:center;font:700 18px Space Grotesk">AB 的第 j 欄 = A × (B 的第 j 欄)</p>
+ <p>把這個「矩陣 × 向量」展開，每一格剛好是一次內積：</p>
+ <p style="text-align:center;font:700 18px Space Grotesk">(AB)<sub>ij</sub> = A 的第 i 列 · B 的第 j 欄</p>
+ <p>課本上的「列乘欄」不是隨便規定的，而是「接連做兩次變換」自然推導出來的結果。也因為順序有意義，<b>AB 通常不等於 BA</b>。</p>
+ <p>點結果矩陣的任一格，看看它是哪一列和哪一欄的內積。</p>`,
+ cap:'灰色虛線是只做 B 之後的小屋，黃色是先做 B 再做 A 的結果 AB。紅、藍箭頭是 AB 的兩欄。',
+ init(){this.V={A:[0,-1,1,0],B:[1,1,0,1],sel:[0,1]}},
+ hs(){return []},
+ ctrl(){return mgrid('B','B','先做')+mgrid('A','A','再做')+`<div class="mbox"><span class="mlab">AB</span><div class="cells" id="cells"></div><span class="tag" style="color:var(--mute)">點一格看算法</span></div>`},
+ after(){const {A,B,sel}=this.V,C=mul(A,B),[i,j]=sel;
+  const ce=$('cells');if(ce)ce.innerHTML=C.map((v,k)=>`<button type="button" data-cell="${k}" class="${k===i*2+j?'on':''}">${fmt(v)}</button>`).join('');
+  document.querySelectorAll('.mgrid .st').forEach(e=>e.classList.remove('hl'));
+  if(S.mode==='free'){[0,1].forEach(c=>$('st-A.'+(i*2+c))?.classList.add('hl'));[0,1].forEach(r=>$('st-B.'+(r*2+j))?.classList.add('hl'))}},
+ calc(){const {A,B}=this.V,q=S.mode==='quiz',C=mul(A,B),sel=q?[0,0]:this.V.sel,[i,j]=sel,r=rowv(A,i),c=col(B,j),BA=mul(B,A);
+  const hide=q&&!S.q.solved;
+  let s=ln(`(AB)<sub>${i+1}${j+1}</sub> = ${mx(A,'',[i*2,i*2+1])} 的第 ${i+1} 列 · ${mx(B,'',[j,j+2])} 的第 ${j+1} 欄 = ${pn(r[0])}×${pn(c[0])} + ${pn(r[1])}×${pn(c[1])} = <span class="cvv">${hide?'?':fmt(C[i*2+j])}</span>`,'列乘欄：每一格都是一次內積');
+  if(hide)return s;
+  s+=ln(`AB 的第一欄 = A·${cv(col(B,0))} = ${cv(col(C,0),'ci')}　第二欄 = A·${cv(col(B,1))} = ${cv(col(C,1),'cj')}`,'欄的看法：A 作用在 B 的每一欄上');
+  s+=ln(`AB = ${mx(C,'cc')}　BA = ${mx(BA)}　${C.every((v,k)=>near(v,BA[k]))?'這組剛好 AB = BA（少見）':'<b class="cvv">AB ≠ BA</b>'}`,'換個順序');
+  return s},
+ draw(){const {A,B}=this.V,C=mul(A,B),hide=S.mode==='quiz'&&!S.q.solved;let s='';
+  s+=House(B,'ghost');T(ap(B,[.5,1.95]),'B','g');
+  if(!hide){s+=Grid(C,'g',.25)+House(C);s+=Ar(O,col(C,0),'i',4)+Ar(O,col(C,1),'j',4);Tip(col(C,0),'î','i');Tip(col(C,1),'ĵ','j');T(ap(C,[.5,1.95]),'AB','k')}
+  return s},
+ quiz:{n:3,auto:false,
+  setup(){const c=CH[3];c.V={A:[ri(-2,2),ri(-2,2),ri(-2,2),ri(-2,2)],B:[ri(-2,2),ri(-2,2),ri(-2,2),ri(-2,2)],sel:[0,0],ans:[null,null,null,null]}},
+  ui(){const {A,B}=CH[3].V;return `<p>算出 AB。每一格 = A 的一列 · B 的一欄。上面的算式示範了左上角那一格的算法。</p><p>A = ${mx(A)}　B = ${mx(B)}</p><div class="mbox"><span class="mlab">AB</span><div class="cells">${[0,1,2,3].map(k=>inp('ans.'+k)).join('')}</div><button class="btn pri" type="button" id="chk">檢查</button></div>`},
+  check(){const c=CH[3],C=mul(c.V.A,c.V.B),a=c.V.ans,bad=[0,1,2,3].filter(k=>a[k]==null||!near(a[k],C[k]));
+   mark([0,1,2,3].map(k=>'ans.'+k),bad.map(k=>'ans.'+k));
+   if(!bad.length)return {ok:true,msg:'全對！圖上顯示了 AB 對小屋做的事：先 B（灰色虛線），再 A。'};
+   const k=bad[0],i=k>>1,j=k&1,r=rowv(c.V.A,i),cl=col(c.V.B,j);
+   return {ok:false,msg:`有 ${bad.length} 格不對（紅框）。第 ${i+1} 列第 ${j+1} 欄 = (${fmt(r[0])}, ${fmt(r[1])}) · (${fmt(cl[0])}, ${fmt(cl[1])}) = ${pn(r[0])}×${pn(cl[0])} + ${pn(r[1])}×${pn(cl[1])}`}}}
+});
+
+/* 5. 行列式與反矩陣 */
+CH.push({
+ t:'行列式與反矩陣',nav:'行列式與反矩陣',
+ theory:`<p>單位正方形（面積 1）由 î 和 ĵ 撐起。經過 M，它會變成由兩欄撐起的平行四邊形，這個面積就是<b>行列式</b>：</p>
+ <p style="text-align:center;font:700 19px Space Grotesk">det M = ad − bc</p>
+ <p>因為格線維持平行等距，<b>每一塊小格子的面積都乘上 det</b>，所以任何形狀的面積都乘上 det。det 是負的代表翻面（î 轉到 ĵ 的方向反了）；det = 0 代表兩欄共線，整個平面被壓成一條線。</p>
+ <p><b>反矩陣</b> M⁻¹ 把變換倒帶回去：M⁻¹M = I。2×2 的公式是</p>
+ <p style="text-align:center;font:700 18px Space Grotesk">M⁻¹ = (1/det)·[ d −b ; −c a ]</p>
+ <p>分母是 det，所以 det = 0 時沒有反矩陣：很多點被壓到同一個位置，倒帶時無法知道原本是哪一個。</p>
+ <p>反矩陣最大的用途是解方程式 M·v = w，答案是 v = M⁻¹w。第 1 章的食譜挑戰，其實就是這件事。</p>`,
+ cap:'虛線方框是原本的單位正方形（面積 1）。上色的平行四邊形由 M 的兩欄撐起，它的面積就是 |det|。',
+ init(){this.V={M:[2,1,.5,1.5]}},
+ hs(){return S.mode==='quiz'?[{c:'g',k:'v'}]:[{c:'i',k:'M',col:0},{c:'j',k:'M',col:1}]},
+ ctrl(){return mgrid('M','M')},
+ calc(){const M=S.mode==='quiz'?this.V.M:this.V.M,[a,b,c,d]=M,D=det(M);
+  let s=ln(`det = ${pn(a)}×${pn(d)} − ${pn(b)}×${pn(c)} = <span class="cvv">${fmt(D)}</span>　${near(D,0)?'→ 被壓成一條線':D<0?`→ 面積 ×${fmt(-D)}，而且翻面`:`→ 面積 ×${fmt(D)}`}`,'行列式 = 平行四邊形面積');
+  if(near(D,0))s+=ln('det = 0，1/det 沒有意義 → <b class="cvv">沒有反矩陣</b>','反矩陣');
+  else{const Inv=[d/D,-b/D,-c/D,a/D];
+   s+=ln(`M⁻¹ = (1/${pn(D)})·${mx([d,-b,-c,a])} = ${mx(Inv)}`,'反矩陣');
+   s+=ln(`M⁻¹·M = ${mx(mul(Inv,M))} = I　✓`,'驗算');
+   if(S.mode==='quiz'&&S.q.solved&&!this.r.none)s+=ln(`v = M⁻¹·w = ${cv(ap(Inv,this.r.w),'cvv')}`,'用反矩陣直接解')}
+  return s},
+ draw(){const M=this.V.M,c1=col(M,0),c2=col(M,1),D=det(M);let s=Grid(M,'g',.3);
+  s+=Pg([[0,0],[1,0],[1,1],[0,1]],'fill="none" stroke="var(--k)" stroke-width="1.5" stroke-dasharray="4 4"');
+  if(S.mode==='quiz'){const {v}=this.V,w=ap(M,v);
+   s+=Pg([O,c1,add(c1,c2),c2],`fill="var(--house)" fill-opacity=".18" stroke="none"`);
+   s+=Star(this.r.w)+Ar(O,v,'g',2.5,'stroke-dasharray="4 4"')+Ar(O,w,'v',4);Tip(v,'v','g');Tip(w,'Mv','v');
+   s+=Ar(O,c1,'i',3)+Ar(O,c2,'j',3);return s}
+  s+=Pg([O,c1,add(c1,c2),c2],`fill="${D<0?'var(--i)':'var(--house)'}" fill-opacity="${D<0?.25:.55}" stroke="var(--k)" stroke-width="2"`);
+  if(!near(D,0))T(sc(add(c1,c2),.5),'面積 '+fmt(Math.abs(D)),'k');
+  s+=Ar(O,c1,'i',4)+Ar(O,c2,'j',4);Tip(c1,'î','i');Tip(c2,'ĵ','j');return s},
+ quiz:{n:5,auto:true,
+  R:[{M:[2,1,1,1],w:[3,2],m:'v = (1, 1)。用反矩陣算一次看看，結果相同。'},
+   {M:[1,2,0,1],w:[-1,1],m:'v = (−3, 1)。剪切矩陣的反矩陣，就是往反方向剪切。'},
+   {M:[0,-1,1,0],w:[-2,1],m:'v = (1, 2)。M 是逆時針轉 90°，所以 v 就是 w 順時針轉回 90°。'},
+   {M:[1,2,.5,1],w:[2,2],none:true,m:'沒錯，無解！det = 0，M 把整個平面壓到一條線上，★ 不在那條線上，所以不管 v 是什麼都到不了。'},
+   {M:[1,2,.5,1],w:[2,1],m:'找到了，但答案不只一個！★ 剛好在那條線上，例如 (2, 0)、(0, 1)、(4, −1) 都對。det = 0 時，方程式要嘛無解，要嘛有無限多解。'}],
+  setup(k){const r=this.R[k],c=CH[4];c.r=r;c.V={M:r.M.slice(),v:[0,0]}},
+  ui(){const r=CH[4].r;return `<p>解方程式 M·v = w：拖動灰色的 v（或用下面的數字），讓橘色的 M·v 落在 ★ ${pt(r.w)}。<br>M = ${mx(r.M,'cc')}　如果你認為不可能，就按「這題無解」。</p><div class="row">${st('v.0','x','ci')}${st('v.1','y','cj')}<button class="btn" type="button" id="none">這題無解</button></div>`},
+  check(byNone){const c=CH[4],r=c.r;
+   if(byNone)return r.none?{ok:true,msg:r.m}:{ok:false,msg:`有解喔！det = ${fmt(det(r.M))} ≠ 0，反矩陣存在，任何 ★ 都找得到唯一的 v。`};
+   if(r.none||!eqv(ap(r.M,c.V.v),r.w))return null;return {ok:true,msg:r.m}}}
+});
+
+/* ---------- widgets ---------- */
+function st(k,label,cls=''){return `<div class="st" id="st-${k}">${label?`<label class="${cls}" for="in-${k}">${label}</label>`:''}<button type="button" data-k="${k}" data-d="-1" aria-label="減 0.5">−</button><input type="number" step="0.5" inputmode="decimal" id="in-${k}" data-k="${k}"><button type="button" data-k="${k}" data-d="1" aria-label="加 0.5">+</button></div>`}
+function inp(k){return `<input type="number" inputmode="decimal" id="in-${k}" data-k="${k}" aria-label="答案">`}
+function mgrid(k,lab,note=''){return `<div class="mbox"><span class="mlab">${lab}</span><div class="mgrid">${[0,1,2,3].map(n=>st(k+'.'+n,'')).join('')}</div>${note?`<span style="color:var(--mute)">${note}</span>`:''}</div>`}
+function mark(all,bad){all.forEach(k=>{const e=$('in-'+k);if(e){e.classList.toggle('bad',bad.includes(k));e.classList.toggle('good',!bad.includes(k))}})}
+const getK=(V,k)=>{const [a,b]=k.split('.');return b==null?V[a]:V[a][+b]};
+const setK=(V,k,x)=>{const [a,b]=k.split('.');if(b==null)V[a]=x;else V[a][+b]=x};
+
+/* ---------- render ---------- */
+const ch=()=>CH[S.ch];
+function render(){
+  const c=ch();LB=[];
+  $('dy').innerHTML=c.draw();$('lb').innerHTML=LB.join('');
+  const hs=c.hs();
+  $('hd').innerHTML=hs.map((h,n)=>{const p=h.col!=null?col(c.V[h.k],h.col):c.V[h.k];return `<circle data-h="${n}" cx="${p[0]}" cy="${p[1]}" r=".3" fill="var(--${h.c})" fill-opacity=".18" stroke="var(--${h.c})" stroke-width="2" ${NV} style="cursor:grab"/>`}).join('');
+  $('calc').innerHTML=c.calc();
+  document.querySelectorAll('#ctl input[data-k]').forEach(e=>{if(e!==document.activeElement){const v=getK(c.V,e.dataset.k);e.value=v==null?'':fmt(v).replace('−','-')}});
+  c.after?.();
+  if(S.mode==='quiz'&&!S.q.solved&&c.quiz.auto){const r=c.quiz.check(false);if(r)result(r)}
+}
+function result(r){
+  const c=ch();
+  if(r.ok){S.q.solved=true;
+    if(S.q.k===c.quiz.n-1){S.done[S.ch]=true;persist();navR()}}
+  S.q.msg=r.msg;S.q.ok=r.ok;
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(r.ok?'ok':'no');fb.textContent=r.msg;
+  $('nx').hidden=!r.ok;
+  if(r.ok)$('nx').textContent=S.q.k<c.quiz.n-1?'下一題':'完成本章，再挑戰一次';
+  $('pips').innerHTML=pips();
+  if(r.ok){LB=[];$('dy').innerHTML=c.draw();$('lb').innerHTML=LB.join('');$('calc').innerHTML=c.calc()}
+}
+const pips=()=>Array.from({length:ch().quiz.n},(_,k)=>`<i class="${k<S.q.k||(k===S.q.k&&S.q.solved)?'d':''}"></i>`).join('');
+function build(){
+  const c=ch();
+  $('ttl').textContent=`${S.ch+1}. ${c.t}`;
+  $('theory').innerHTML=c.theory;$('cap').textContent=c.cap;
+  $('mFree').classList.toggle('on',S.mode==='free');$('mQuiz').classList.toggle('on',S.mode==='quiz');
+  if(S.mode==='free'){$('ctl').innerHTML=c.ctrl()+`<div class="row"><button class="btn" type="button" id="rst">重設</button></div>`}
+  else{
+    c.quiz.setup(S.q.k);
+    $('ctl').innerHTML=`<div class="quiz"><div class="qh"><span>挑戰 ${S.q.k+1} / ${c.quiz.n}</span><span class="pips" id="pips">${pips()}</span></div>${c.quiz.ui()}<div class="fb" id="fb" hidden></div><div class="row" style="margin-top:12px"><button class="btn pri" type="button" id="nx" hidden>下一題</button></div></div>`;
+  }
+  render();
+}
+function navR(){$('nav').innerHTML=CH.map((c,k)=>`<button type="button" data-ch="${k}" class="${k===S.ch?'on':''} ${S.done[k]?'done':''}"><b>${k+1}</b>${c.nav}</button>`).join('')}
+function go(k,mode='free'){S.ch=k;S.mode=mode;S.q={k:0,solved:false};CH[k].init();navR();build();
+  const h='#ch'+(k+1);if(location.hash!==h)history.replaceState(null,'',h)}
+
+/* ---------- events ---------- */
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)go(+b.dataset.ch)});
+$('mFree').addEventListener('click',()=>{if(S.mode!=='free')go(S.ch,'free')});
+$('mQuiz').addEventListener('click',()=>{if(S.mode!=='quiz')go(S.ch,'quiz')});
+$('ctl').addEventListener('click',e=>{
+  const c=ch(),t=e.target;
+  const b=t.closest('button[data-k]');
+  if(b){if(S.q?.solved&&S.mode==='quiz')return;const k=b.dataset.k,v=getK(c.V,k)??0;setK(c.V,k,Math.max(-5,Math.min(5,Math.round((v+.5*b.dataset.d)*2)/2)));render();return}
+  const cell=t.closest('[data-cell]');if(cell){const n=+cell.dataset.cell;c.V.sel=[n>>1,n&1];render();return}
+  if(t.id==='rst'){c.init();render()}
+  if(t.id==='chk'&&!S.q.solved)result(c.quiz.check(false));
+  if(t.id==='none'&&!S.q.solved)result(c.quiz.check(true));
+  if(t.id==='nx'){if(S.q.k<c.quiz.n-1){S.q={k:S.q.k+1,solved:false};build()}else go(S.ch,'quiz')}
+});
+$('ctl').addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset.k)return;if(S.q?.solved&&S.mode==='quiz'&&ch().quiz.auto)return;
+  const v=parseFloat(t.value);const isA=t.dataset.k.startsWith('ans');setK(ch().V,t.dataset.k,isFinite(v)?(isA?v:Math.max(-5,Math.min(5,v))):(isA?null:0));
+  t.classList.remove('bad','good');render();
+});
+$('ctl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k?.startsWith('ans')&&!S.q.solved){result(ch().quiz.check(false))}});
+
+let drag=-1;
+sv.addEventListener('pointerdown',e=>{const h=e.target.dataset?.h;if(h==null)return;if(S.mode==='quiz'&&S.q.solved)return;drag=+h;sv.setPointerCapture(e.pointerId);e.preventDefault()});
+sv.addEventListener('pointermove',e=>{
+  if(drag<0)return;const c=ch(),h=c.hs()[drag];if(!h)return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse());
+  const sn=v=>Math.max(-4,Math.min(4,Math.round(v*2)/2));const x=sn(p.x),y=sn(-p.y);
+  if(h.col!=null){c.V[h.k][h.col]=x;c.V[h.k][h.col+2]=y}else{c.V[h.k][0]=x;c.V[h.k][1]=y}
+  render();
+});
+const end=()=>{drag=-1};sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
+addEventListener('hashchange',()=>{const m=/^#ch([1-5])$/.exec(location.hash);if(m&&+m[1]-1!==S.ch)go(+m[1]-1)});
+
+const m=/^#ch([1-5])$/.exec(location.hash);
+go(m?+m[1]-1:0);
+}
+</script>
+</body>
+</html>
