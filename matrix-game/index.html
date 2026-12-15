@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>矩陣變形工坊</title>
+<meta name="claude:search" content="一個線性代數解謎小遊戲：拖動兩個基底向量或修改 2×2 矩陣的數字，把黃色小屋變形成虛線目標。九個關卡依序介紹縮放、鏡射、旋轉、剪切、行列式為零、矩陣乘法的順序與反矩陣。畫面像畫在方格紙上的作圖，紅藍箭頭代表 î 與 ĵ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f9ff,#0f1320);--paper:light-dark(#ffffff,#151b2c);--line:light-dark(#d6e0f2,#26304a);--line2:light-dark(#b9c8e6,#34405f);
+--ink:light-dark(#151c33,#e9edf7);--mute:light-dark(#56607a,#9aa4bd);
+--i:light-dark(#e4002b,#ff4d6a);--j:light-dark(#1f5fe0,#5b8cff);--house:#ffc83d;--ok:light-dark(#0c7a43,#3fd08a);
+--itint:light-dark(#fde7eb,#3a1822);--jtint:light-dark(#e6eefe,#17244a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--ink);color:var(--bg)}
+header h1{font:900 clamp(32px,5vw,50px)/1.05 "Noto Sans TC",sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:62ch;opacity:.85}
+header b.i{color:#ff6a83}header b.j{color:#8fb0ff}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:820px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:8px;box-shadow:6px 6px 0 var(--ink)}
+svg#sv{display:block;width:100%;aspect-ratio:1;touch-action:none;user-select:none}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dots button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 16px "Space Grotesk",sans-serif;cursor:pointer}
+.dots button.done{background:var(--house);color:#151c33}
+.dots button.cur{outline:3px solid var(--i);outline-offset:2px}
+.panel h2{font:900 clamp(26px,3.4vw,36px)/1.1 "Noto Sans TC",sans-serif;margin:2px 0 8px}
+.kicker{color:var(--mute);font-weight:500}
+.task{margin:0 0 16px;font-size:17px}
+.mat{display:grid;grid-template-columns:auto 1fr 1fr auto;align-items:stretch;gap:0 6px;margin:8px 0 6px}
+.br{border:3px solid var(--ink);width:12px}.br.l{border-right:0}.br.r{border-left:0}
+.col{display:grid;gap:6px;padding:6px;border-radius:10px}
+.col.c1{background:var(--itint)}.col.c2{background:var(--jtint)}
+.cell{display:flex;align-items:center;gap:4px}
+.cell button{flex:none;width:40px;height:44px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 20px/1 "Space Grotesk";cursor:pointer}
+.cell input{width:100%;height:44px;text-align:center;font:700 20px "Space Grotesk",sans-serif;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink)}
+.cell input:disabled{opacity:1;border-style:dashed}
+.colcap{display:grid;grid-template-columns:12px 1fr 1fr 12px;gap:0 6px;font-size:14px;color:var(--mute)}
+.colcap span:nth-child(2){color:var(--i);font-weight:700;text-align:center}.colcap span:nth-child(3){color:var(--j);font-weight:700;text-align:center}
+.det{margin:16px 0;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--paper)}
+.det .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.bar{height:12px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--house);transition:width .25s}
+.det small{display:block;color:var(--mute);margin-top:6px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--j);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.card{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:56px;padding:8px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;text-align:left;font:700 16px "Noto Sans TC",sans-serif}
+.card code{font:500 14px "Space Grotesk",monospace;color:var(--mute);white-space:nowrap}
+.formula{font:700 18px "Space Grotesk","Noto Sans TC",sans-serif;padding:10px 12px;border-radius:10px;background:var(--paper);border:2px dashed var(--line2);margin:8px 0;overflow-wrap:anywhere}
+.hint{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--j);background:var(--jtint);border-radius:0 10px 10px 0}
+.win{margin-top:16px;padding:16px;border-radius:12px;background:var(--house);color:#151c33;border:2px solid #151c33}
+.win h3{margin:0 0 6px;font:900 22px "Noto Sans TC",sans-serif}
+.win p{margin:0 0 12px}
+.win .btn{background:#151c33;color:#fff;border-color:#151c33}
+[hidden]{display:none!important}
+.ideas{background:var(--ink);color:var(--bg)}
+.ideas h2{font:900 clamp(24px,3vw,32px)/1.1 "Noto Sans TC",sans-serif;margin:0 0 16px}
+.ideas .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:24px}
+.ideas h3{margin:0 0 4px;font-size:18px}
+.ideas p{margin:0;opacity:.85}
+.ideas .big{font:700 40px/1 "Space Grotesk",sans-serif;color:var(--house);display:block;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>矩陣變形工坊</h1>
+  <p>拖動紅色的 <b class="i">î</b> 和藍色的 <b class="j">ĵ</b> 箭頭，或直接修改矩陣裡的數字，讓黃色小屋剛好疊上虛線目標。</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section>
+    <div class="stage"><svg id="sv" viewBox="-3.6 -3.6 7.2 7.2" aria-label="座標平面上的小屋與目標"></svg></div>
+    <div class="dots" id="dots" aria-label="選擇關卡"></div>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <div class="kicker" id="kick"></div>
+    <h2 id="ttl"></h2>
+    <p class="task" id="task"></p>
+
+    <div id="free">
+      <div class="colcap"><span></span><span>第一欄 = î 落點</span><span>第二欄 = ĵ 落點</span><span></span></div>
+      <div class="mat">
+        <div class="br l"></div>
+        <div class="col c1" id="c1"></div>
+        <div class="col c2" id="c2"></div>
+        <div class="br r"></div>
+      </div>
+      <div class="formula" id="pre" hidden></div>
+    </div>
+
+    <div id="combo" hidden>
+      <div class="cards" id="cards"></div>
+      <div class="formula" id="form"></div>
+      <div class="btns"><button class="btn" id="undo">復原一步</button></div>
+    </div>
+
+    <div class="det">
+      <div class="row"><span id="dv"></span><span id="dl"></span></div>
+      <div class="bar"><i id="db"></i></div>
+      <small>行列式 det = 面積被放大的倍數；負號代表形狀被翻面。</small>
+    </div>
+
+    <div class="btns">
+      <button class="btn" id="reset">重來</button>
+      <button class="btn" id="hintb">提示</button>
+    </div>
+    <p class="hint" id="hint" hidden></p>
+
+    <div class="win" id="win" hidden>
+      <h3>完成！</h3>
+      <p id="lesson"></p>
+      <button class="btn" id="next">下一關</button>
+    </div>
+  </section>
+</div></main>
+
+<section class="band ideas"><div class="wrap">
+  <h2>玩完之後你會記得的三件事</h2>
+  <div class="g">
+    <div><span class="big">欄 = 落點</span><h3>矩陣的每一欄，就是基底向量被送去的位置</h3><p>第一欄是 î 的新座標，第二欄是 ĵ 的新座標。知道這兩支箭頭去哪，整個平面怎麼變就決定了。</p></div>
+    <div><span class="big">det</span><h3>行列式是面積的縮放倍數</h3><p>det 為 2，面積加倍；為負，形狀翻面；為 0，整個平面被壓成一條線，再也還原不回來。</p></div>
+    <div><span class="big">B · A</span><h3>先做的變換寫在右邊</h3><p>先做 A、再做 B，寫成 B·A。順序一換，結果通常就不同，因為矩陣乘法不能交換。</p></div>
+  </div>
+</div></section>
+
+<script>
+{
+const I=[1,0,0,1];
+const mul=(A,B)=>[A[0]*B[0]+A[1]*B[2],A[0]*B[1]+A[1]*B[3],A[2]*B[0]+A[3]*B[2],A[2]*B[1]+A[3]*B[3]];
+const det=A=>A[0]*A[3]-A[1]*A[2];
+const ap=(A,p)=>[A[0]*p[0]+A[1]*p[1],A[2]*p[0]+A[3]*p[1]];
+const eq=(A,B)=>A.every((v,k)=>Math.abs(v-B[k])<1e-6);
+const lerp=(A,B,t)=>A.map((v,k)=>v+(B[k]-v)*t);
+const fmt=x=>{const r=Math.round(x*100)/100;return Object.is(r,-0)?'0':String(r)};
+
+const C={
+  R:{n:'逆時針轉 90°',m:[0,-1,1,0]},
+  S:{n:'水平剪切',m:[1,1,0,1]},
+  F:{n:'左右鏡射',m:[-1,0,0,1]},
+  D:{n:'放大 2 倍',m:[2,0,0,2]}
+};
+
+const L=[
+ {t:'放大',task:'把小屋等比例放大成兩倍。',T:[2,0,0,2],
+  h:'î 原本在 (1, 0)，目標小屋的底邊有多長？把紅色箭頭拖到那裡，ĵ 也照做。',
+  w:'對角線上的兩個數字分別管 x 和 y 方向拉長幾倍。兩邊都 ×2，面積就 ×4，也就是 det = 4。'},
+ {t:'拉長與壓扁',task:'橫向拉長三倍，同時把高度壓成一半。',T:[3,0,0,.5],
+  h:'只有 î 要變長，只有 ĵ 要變短，兩支箭頭的方向都不用改。',
+  w:'x 方向 ×3、y 方向 ×0.5，面積 = 3 × 0.5 = 1.5。det 就是把各方向的縮放倍數乘起來。'},
+ {t:'鏡子',task:'把小屋左右翻面：窗戶和門要換邊。',T:[-1,0,0,1],
+  h:'ĵ 不動。î 要指向另一邊。',
+  w:'det = −1：面積沒變，但負號表示形狀「翻面」了。光靠旋轉永遠做不到這件事。'},
+ {t:'旋轉 90°',task:'把小屋逆時針轉 90 度。',T:[0,-1,1,0],
+  h:'轉完之後 î 會指向正上方 (0, 1)，ĵ 會指向左邊 (−1, 0)。把這兩個座標分別填進兩欄。',
+  w:'第一欄 (0, 1) 是 î 的落點，第二欄 (−1, 0) 是 ĵ 的落點。det = 1，旋轉不改變面積也不翻面。'},
+ {t:'剪切',task:'讓小屋往右傾斜，但地板不能動。',T:[1,1,0,1],
+  h:'地板沿著 î 方向，所以 î 不動。把 ĵ 往右推一格。',
+  w:'形狀歪了，det 卻還是 1：剪切就像推一疊撲克牌，每一層只是平移，總面積不變。'},
+ {t:'壓成一條線',task:'把小屋壓扁成目標那條斜線。',T:[1,2,.5,1],
+  h:'讓 î 和 ĵ 指向同一條直線：î = (1, 0.5)，ĵ 要剛好是 î 的兩倍。',
+  w:'兩欄平行時 det = 0，整個平面都被壓到一條線上。資訊已經丟失，找不到任何矩陣能把它還原：這就是「不可逆」。'},
+ {t:'組合：先剪切再旋轉',mode:'combo',task:'用變換卡片疊出目標。每按一張，就把那個變換套用到目前的形狀上。',T:mul(C.R.m,C.S.m),cards:['R','S','F','D'],
+  h:'目標看起來先被推歪，然後才轉了 90°。',
+  w:'先做 S、再做 R，寫成 R·S。數學上先做的變換寫在右邊，因為它最先作用在向量 x 上：R·(S·x)。'},
+ {t:'組合：換個順序',mode:'combo',task:'一樣的卡片，但目標不一樣了。',T:mul(C.S.m,C.R.m),cards:['R','S','F','D'],
+  h:'把上一關的順序倒過來試試看。',
+  w:'S·R 和 R·S 不一樣！矩陣乘法不能交換順序，就像先穿襪子再穿鞋，和先穿鞋再穿襪子是兩回事。'},
+ {t:'反矩陣',task:'小屋已經被矩陣 A 變形過了。找出 M，讓 M·A 把它變回原樣。',T:I,pre:[2,1,0,1],
+  h:'A 先把 x 方向拉長兩倍，再往右剪切。反過來就是：先把剪切推回去，再把 x 縮回一半。試試 M 的第一欄 (0.5, 0)。',
+  w:'M = A⁻¹ = [[0.5, −0.5], [0, 1]]。det(A) = 2，所以 det(A⁻¹) = 1/2：放大幾倍，就要縮回幾倍。第 6 關 det = 0 的矩陣就是因為沒辦法「除以 0」，所以沒有反矩陣。'}
+];
+
+const house=[[0,0],[1,0],[1,1],[.5,1.6],[0,1]];
+const win=[[.15,.5],[.45,.5],[.45,.8],[.15,.8]];
+const door=[[.6,0],[.85,0],[.85,.6],[.6,.6]];
+const P=(A,ps)=>ps.map(p=>{const q=ap(A,p);return q[0].toFixed(3)+','+q[1].toFixed(3)}).join(' ');
+
+const $=id=>document.getElementById(id);
+const sv=$('sv');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let save={};
+try{save=JSON.parse(localStorage.getItem('mx-progress')||'{}')}catch(e){}
+const st={lvl:0,M:[1,0,0,1],hist:[],done:save.done||[],shown:[1,0,0,1],hint:false};
+
+const eff=()=>{const l=L[st.lvl];return l.pre?mul(st.M,l.pre):st.M};
+const solved=()=>eq(eff(),L[st.lvl].T);
+
+function persist(){try{localStorage.setItem('mx-progress',JSON.stringify({done:st.done,lvl:st.lvl}))}catch(e){}}
+
+sv.innerHTML=`<defs>
+<marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--i)"/></marker>
+<marker id="aj" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--j)"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker>
+</defs>
+<g transform="scale(1,-1)"><g id="base"></g><g id="dyn"></g>
+<circle id="hi" r=".32" fill="var(--i)" fill-opacity=".15" stroke="var(--i)" stroke-width="2" vector-effect="non-scaling-stroke" style="cursor:grab"/>
+<circle id="hj" r=".32" fill="var(--j)" fill-opacity=".15" stroke="var(--j)" stroke-width="2" vector-effect="non-scaling-stroke" style="cursor:grab"/></g>
+<g id="lab" font-family="Space Grotesk, sans-serif" font-weight="700" font-size=".5"></g>`;
+
+{
+  let s='';
+  for(let k=-5;k<=5;k++){
+    s+=`<line x1="${k}" y1="-5" x2="${k}" y2="5" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/><line x1="-5" y1="${k}" x2="5" y2="${k}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  }
+  s+=`<line x1="-5" y1="0" x2="5" y2="0" stroke="var(--line2)" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--line2)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  $('base').innerHTML=s;
+}
+
+const ln=(a,b,c,w,ex='')=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" vector-effect="non-scaling-stroke" ${ex}/>`;
+
+function draw(E){
+  const l=L[st.lvl], T=l.T;
+  let s='';
+  for(let k=-6;k<=6;k++){
+    if(!k)continue;
+    s+=ln(ap(E,[k,-12]),ap(E,[k,12]),'var(--j)',1,'stroke-opacity=".22"');
+    s+=ln(ap(E,[-12,k]),ap(E,[12,k]),'var(--i)',1,'stroke-opacity=".22"');
+  }
+  // target
+  const ok=eq(E,T)&&solved();
+  s+=`<polygon points="${P(T,house)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="${ok?'0':'7 5'}" vector-effect="non-scaling-stroke"/>`;
+  s+=`<polygon points="${P(T,win)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
+  s+=`<polygon points="${P(T,door)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
+  if(st.hint&&!l.pre&&l.mode!=='combo'){
+    s+=ln([0,0],[T[0],T[2]],'var(--mute)',2,'stroke-dasharray="3 4" marker-end="url(#ag)"');
+    s+=ln([0,0],[T[1],T[3]],'var(--mute)',2,'stroke-dasharray="3 4" marker-end="url(#ag)"');
+  }
+  // house
+  s+=`<polygon points="${P(E,house)}" fill="var(--house)" fill-opacity=".9" stroke="#151c33" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  s+=`<polygon points="${P(E,win)}" fill="#8fd0ff" stroke="#151c33" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  s+=`<polygon points="${P(E,door)}" fill="#b0482e" stroke="#151c33" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  // basis
+  const vi=[E[0],E[2]], vj=[E[1],E[3]];
+  s+=ln([0,0],vi,'var(--i)',4,'marker-end="url(#ai)"');
+  s+=ln([0,0],vj,'var(--j)',4,'marker-end="url(#aj)"');
+  $('dyn').innerHTML=s;
+  const drag=!l.pre&&l.mode!=='combo';
+  for(const [id,v] of [['hi',vi],['hj',vj]]){const c=$(id);c.setAttribute('cx',v[0]);c.setAttribute('cy',v[1]);c.style.display=drag?'':'none'}
+  const lab=(v,t,c)=>{const n=Math.hypot(v[0],v[1])||1;const x=v[0]+v[0]/n*.45,y=-(v[1]+v[1]/n*.45);return `<text x="${x}" y="${y+.18}" text-anchor="middle" fill="${c}" stroke="var(--paper)" stroke-width=".12" paint-order="stroke">${t}</text>`};
+  $('lab').innerHTML=lab(vi,'î','var(--i)')+lab(vj,'ĵ','var(--j)');
+}
+
+let anim=0;
+function show(to,animate){
+  cancelAnimationFrame(anim);
+  if(!animate||reduce){st.shown=to.slice();draw(to);return}
+  const from=st.shown.slice(),t0=performance.now();
+  const step=now=>{const t=Math.min(1,(now-t0)/320),e=1-(1-t)**3;st.shown=lerp(from,to,e);draw(st.shown);if(t<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+
+const cellIds=[[0,'c1'],[2,'c1'],[1,'c2'],[3,'c2']];
+function buildCells(){
+  $('c1').innerHTML='';$('c2').innerHTML='';
+  for(const [k,col] of cellIds){
+    const d=document.createElement('div');d.className='cell';
+    d.innerHTML=`<button type="button" aria-label="減 0.5" data-k="${k}" data-d="-0.5">−</button><input id="m${k}" type="number" step="0.5" inputmode="decimal" aria-label="矩陣第 ${k<2?1:2} 列第 ${k%2+1} 欄"><button type="button" aria-label="加 0.5" data-k="${k}" data-d="0.5">+</button>`;
+    $(col).appendChild(d);
+  }
+}
+buildCells();
+
+function update(animate){
+  const l=L[st.lvl],E=eff();
+  for(let k=0;k<4;k++){const inp=$('m'+k);if(document.activeElement!==inp)inp.value=fmt(st.M[k])}
+  if(l.pre){
+    const A=l.pre;
+    $('pre').hidden=false;
+    $('pre').textContent=`A = [[${A.map(fmt).slice(0,2).join(', ')}], [${A.map(fmt).slice(2).join(', ')}]]　M·A = [[${fmt(E[0])}, ${fmt(E[1])}], [${fmt(E[2])}, ${fmt(E[3])}]]`;
+  }else $('pre').hidden=true;
+  if(l.mode==='combo'){
+    $('form').textContent=st.hist.length?'M = '+st.hist.slice().reverse().join(' · ')+'　（最右邊的先做）':'M = I（還沒套用任何變換）';
+    $('undo').disabled=!st.hist.length;
+  }
+  const d=det(E);
+  $('dv').textContent='det = '+fmt(d);
+  $('dl').textContent=Math.abs(d)<1e-9?'被壓成一條線':d<0?`面積 ×${fmt(-d)}，翻面了`:`面積 ×${fmt(d)}`;
+  $('db').style.width=Math.min(100,Math.abs(d)/4*100)+'%';
+  show(E,animate);
+  const ok=solved();
+  $('win').hidden=!ok;
+  if(ok){
+    $('lesson').textContent=l.w;
+    if(!st.done.includes(st.lvl)){st.done.push(st.lvl);dots()}
+    $('next').textContent=st.lvl<L.length-1?'下一關':'全部完成，再玩一次';
+  }
+  persist();
+}
+
+function dots(){
+  $('dots').innerHTML=L.map((l,k)=>`<button type="button" data-l="${k}" class="${st.done.includes(k)?'done':''} ${k===st.lvl?'cur':''}" aria-label="第 ${k+1} 關：${l.t}">${k+1}</button>`).join('');
+}
+
+function load(k){
+  st.lvl=k;st.M=[1,0,0,1];st.hist=[];st.hint=false;
+  const l=L[k];
+  $('kick').textContent=`第 ${k+1} 關 / 共 ${L.length} 關`;
+  $('ttl').textContent=l.t;
+  $('task').textContent=l.task;
+  $('hint').hidden=true;$('hint').textContent=l.h;
+  $('free').hidden=l.mode==='combo';
+  $('combo').hidden=l.mode!=='combo';
+  if(l.mode==='combo'){
+    $('cards').innerHTML=l.cards.map(c=>`<button type="button" class="card" data-c="${c}"><span>${c}　${C[c].n}</span><code>[${fmt(C[c].m[0])} ${fmt(C[c].m[1])}; ${fmt(C[c].m[2])} ${fmt(C[c].m[3])}]</code></button>`).join('');
+  }
+  dots();
+  st.shown=eff().slice();
+  update(false);
+}
+
+// events
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(+b.dataset.l)});
+$('free').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b)return;
+  const k=+b.dataset.k;st.M[k]=Math.max(-5,Math.min(5,Math.round((st.M[k]+ +b.dataset.d)*2)/2));update(true);
+});
+$('free').addEventListener('input',e=>{
+  const t=e.target;if(t.tagName!=='INPUT')return;
+  const v=parseFloat(t.value);if(!isFinite(v))return;
+  st.M[+t.id.slice(1)]=Math.max(-5,Math.min(5,v));update(true);
+});
+$('cards').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-c]');if(!b)return;
+  if(st.hist.length>=6)return;
+  st.hist.push(b.dataset.c);st.M=mul(C[b.dataset.c].m,st.M);update(true);
+});
+$('undo').addEventListener('click',()=>{
+  st.hist.pop();st.M=st.hist.reduce((M,c)=>mul(C[c].m,M),[1,0,0,1]);update(true);
+});
+$('reset').addEventListener('click',()=>{st.M=[1,0,0,1];st.hist=[];update(true)});
+$('hintb').addEventListener('click',()=>{st.hint=true;$('hint').hidden=false;draw(st.shown)});
+$('next').addEventListener('click',()=>load((st.lvl+1)%L.length));
+
+let dragCol=-1;
+const toXY=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse());return [p.x,-p.y]};
+sv.addEventListener('pointerdown',e=>{
+  if(e.target.id==='hi')dragCol=0;else if(e.target.id==='hj')dragCol=1;else return;
+  sv.setPointerCapture(e.pointerId);e.preventDefault();
+});
+sv.addEventListener('pointermove',e=>{
+  if(dragCol<0)return;
+  let [x,y]=toXY(e);
+  const sn=v=>Math.max(-3.5,Math.min(3.5,Math.round(v*2)/2));
+  x=sn(x);y=sn(y);
+  if(dragCol===0){st.M[0]=x;st.M[2]=y}else{st.M[1]=x;st.M[3]=y}
+  update(false);
+});
+const end=()=>{dragCol=-1};
+sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
+
+window.claude?.hot?.snapshot?.(()=>({lvl:st.lvl,M:st.M,hist:st.hist}));
+const start=d=>{
+  const k=Number.isInteger(d?.lvl)?d.lvl:Number.isInteger(save.lvl)?save.lvl:0;
+  load(Math.max(0,Math.min(L.length-1,k)));
+  if(d&&Array.isArray(d.M)&&d.M.length===4){st.M=d.M;st.hist=Array.isArray(d.hist)?d.hist:[];update(false)}
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
