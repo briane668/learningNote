@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>矩陣原理實驗室</title>
-<meta name="claude:search" content="互動式線性代數教學頁，分五章講解矩陣背後的原理：向量與基底、矩陣乘向量、內積、矩陣相乘、行列式與反矩陣。每章左邊是可以拖動箭頭的方格紙座標平面，右邊是原理說明、即時算式與挑戰題。像一本可以動手玩的線代筆記。">
+<meta name="claude:search" content="互動式線性代數教學頁，分五章講解矩陣背後的原理：向量與基底、矩陣乘向量、內積、矩陣相乘、行列式與反矩陣。每章左邊是可以拖動箭頭的方格紙座標平面，右邊是原理說明、即時算式與挑戰題。每個觀念都附上生活例子與真實應用，例如手搖飲配方、購物車結帳、推薦系統、雞兔同籠，並可一鍵放到圖上對照。像一本可以動手玩的線代筆記。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -63,6 +63,16 @@ input[type=number]{width:72px;height:44px;text-align:center;font:700 18px "Space
 input.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper))}
 input.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
 .mbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exs{margin:20px 0;display:grid;gap:12px}
+.exs>h3{margin:0;font:900 22px "Noto Sans TC",sans-serif}
+.ex{border:2px solid var(--ink);border-radius:12px;background:var(--paper);padding:14px 16px}
+.ex .et{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:99px;margin-bottom:6px;color:#151c33;background:var(--house)}
+.ex .et.app{background:var(--jtint);color:var(--j)}.ex .et.ai{background:color-mix(in srgb,var(--p) 18%,transparent);color:var(--p)}
+.ex h4{margin:0 0 6px;font-size:18px;line-height:1.35}
+.ex p{margin:0 0 8px}
+.ex .exm{font-size:15px;color:var(--mute);border-top:1px dashed var(--line2);padding-top:8px;margin:0}
+.ex .btn{margin-top:10px}
+.cap.on{color:var(--ink);background:var(--vtint);border:2px solid var(--v);border-radius:10px;padding:10px 12px}
 .mlab{font:700 20px "Space Grotesk";width:2.2em}
 .mgrid{display:grid;grid-template-columns:auto auto;gap:6px 10px;padding:6px 10px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:8px}
 .mgrid .st.hl input{background:var(--house);color:#151c33}
@@ -105,6 +115,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--j);outline-offs
   <section class="panel">
     <h2 id="ttl"></h2>
     <div class="theory" id="theory"></div>
+    <div class="exs" id="ex"></div>
     <div class="calc" id="calc" aria-live="polite"></div>
     <div class="modes" role="tablist">
       <button type="button" id="mFree" class="on">自由實驗</button>
@@ -218,8 +229,7 @@ CH.push({
  <p>那其他向量呢？第 1 章說過 v = x·î + y·ĵ。變換之後，<b>食譜不變，只是材料換成新的 î、ĵ</b>：</p>
  <p style="text-align:center;font:700 19px Space Grotesk">M·v = x·(<span class="ci">第一欄</span>) + y·(<span class="cj">第二欄</span>)</p>
  <p>這就是「線性」的意思：原點不動，格線維持平行且等距，所以只要知道兩支基底箭頭去哪，整個平面怎麼動就決定了。</p>
- <p>換個方向，一列一列看：輸出的每個分量，剛好等於「矩陣的一列」和 v 的<b>內積</b>（第 3 章）。兩種看法算出來的結果一定相同。</p>
- <p class="ml">AI 裡的一層神經網路就是 y = W·x：W 的每一列是一個神經元的權重，每個輸出就是那一列和輸入的內積。</p>`,
+ <p>換個方向，一列一列看：輸出的每個分量，剛好等於「矩陣的一列」和 v 的<b>內積</b>（第 3 章）。兩種看法算出來的結果一定相同。</p>`,
  cap:'灰色虛線是原本的 v（可以拖動），橘色是變換後的 M·v。紅、藍虛線就是 x 份第一欄加上 y 份第二欄。',
  init(){this.V={M:[1,-1,.5,1],v:[2,1]}},
  hs(){return S.mode==='quiz'?[]:[{c:'i',k:'M',col:0},{c:'j',k:'M',col:1},{c:'g',k:'v'}]},
@@ -250,8 +260,7 @@ CH.push({
  <p style="text-align:center;font:700 19px Space Grotesk">a·b = a₁b₁ + a₂b₂ = |a| |b| cos θ</p>
  <p>為什麼兩種算法會一樣？想像從 b 的垂直方向打光，a 在 b 那條線上投下影子。<b>a·b = 影子長度 × |b|</b>，而影子長度正好是 |a|cos θ。</p>
  <ul><li>大致同方向 → 正數，越對齊越大</li><li>互相垂直 → 0，影子縮成一個點</li><li>大致反方向 → 負數，影子落在反方向</li></ul>
- <p>圖上的細線是內積的<b>等高線</b>，全都和 b 垂直。a 沿著一條線滑動時，影子不變，所以內積也不變。</p>
- <p class="ml">在 AI 裡，內積就是「相似度」：搜尋、推薦、注意力機制 (attention) 都靠它來衡量兩個向量有多像。神經元算的 w·x 也是內積。</p>`,
+ <p>圖上的細線是內積的<b>等高線</b>，全都和 b 垂直。a 沿著一條線滑動時，影子不變，所以內積也不變。</p>`,
  cap:'綠色粗線是 a 在 b 方向上的影子（投影）。細線是等高線：同一條線上的 a，和 b 的內積都相同。',
  init(){this.V={a:[1,2.5],b:[3,1]}},
  hs(){return S.mode==='quiz'?[{c:'v',k:'a'}]:[{c:'v',k:'a'},{c:'j',k:'b'}]},
@@ -368,6 +377,69 @@ CH.push({
    if(r.none||!eqv(ap(r.M,c.V.v),r.w))return null;return {ok:true,msg:r.m}}}
 });
 
+
+/* ---------- real-world examples ---------- */
+CH[0].ex=[
+ {k:'生活',h:'問路：「走 2 個路口，再轉彎走 1 個路口」',b:'在棋盤狀的街道問路，人家會說「沿大街走 2 個路口，再轉進小街走 1 個路口」，這就是食譜 (2, 1)。但紐約曼哈頓的街道其實斜了大約 29°，所以同一句話，在指南針上指到的位置，和正南正北的方格不一樣。',
+  m:'對應：兩條街的方向 = 基底 î、ĵ；「各走幾個路口」= 座標。換一座城市（換基底），同一份食譜就走到不同地方。',
+  pre:{bi:[1,.5],bj:[-.5,1],x:2,y:1},see:'想像一座斜的棋盤城市：紅色 î 是大街方向，藍色 ĵ 是小街方向，橘色 v 是「走 2 個路口、再走 1 個路口」到達的地方。'},
+ {k:'應用',h:'螢幕上的每一個顏色',b:'螢幕的每個像素只有紅、綠、藍三種小燈。黃色 = 1 份紅光 + 1 份綠光 + 0 份藍光，所以色碼 (255, 255, 0) 就是「黃色的食譜」。印表機用的是青、洋紅、黃三種墨水 (CMY)，同一個顏色換成這組材料，就要寫成另一份食譜。',
+  m:'對應：三原色 = 三個基底向量（這是 3 維的）；色碼 = 座標；從 RGB 換成 CMY = 換基底。'},
+ {k:'AI',h:'AI 怎麼「理解」一個詞',b:'語言模型會把每個詞變成一個很長的向量（幾百到幾千個數字），稱為 embedding。有一個很有名的例子：「國王」−「男人」+「女人」的結果，最接近「女王」。詞的意思真的可以像向量一樣加減。',
+  m:'對應：每個詞 = 高維空間裡的一個點；意思相近的詞，位置也相近。'}
+];
+CH[1].ex=[
+ {k:'生活',h:'手搖飲店：今天用掉多少茶和奶？',b:'一杯奶茶要 1 份茶、0.5 份奶；一杯茶拿鐵要 0.5 份茶、1 份奶（1 份 = 200 ml）。今天賣了 2 杯奶茶、1 杯茶拿鐵。<br><b>欄的看法</b>：2 × 奶茶配方 + 1 × 茶拿鐵配方 = 2×(1, 0.5) + 1×(0.5, 1) = (2.5, 2)。<br><b>列的看法</b>：茶的總量 = (1, 0.5)·(2, 1) = 2.5 份，也就是「每種飲料用多少茶」和「每種賣幾杯」的內積。',
+  m:'對應：矩陣的每一欄 = 一種飲料的配方；v = 訂單；M·v = 材料總用量。',
+  pre:{M:[1,.5,.5,1],v:[2,1]},see:'把橫軸看成茶、縱軸看成奶。紅箭頭 = 一杯奶茶的配方，藍箭頭 = 一杯茶拿鐵的配方，灰色 v = 訂單 (2 杯, 1 杯)，橘色 = 總共用掉 (2.5 份茶, 2 份奶)。'},
+ {k:'應用',h:'3D 遊戲裡角色轉身',b:'遊戲角色由幾萬個頂點組成。角色轉身時，顯示卡每秒 60 次把每個頂點都乘上一個旋轉矩陣。手機跑得動 3D 遊戲，就是因為顯示卡非常擅長大量做「矩陣 × 向量」。',
+  m:'對應：旋轉矩陣的第一欄 = (cos θ, sin θ)，也就是 î 轉過去的位置；每個頂點 = 一個 v。',
+  pre:{M:[.87,-.5,.5,.87],v:[2,1]},see:'這是「逆時針轉 30°」的矩陣：第一欄 (0.87, 0.5) = (cos 30°, sin 30°)。灰色 v 是角色身上的一個點，橘色是它轉身後的位置。'},
+ {k:'AI',h:'神經網路的一層',b:'一層神經網路就是 y = W·x。例如輸入 x = (氣溫, 濕度)，W 的第一列是判斷「會不會下雨」的權重，第二列是判斷「會不會悶熱」的權重。每個輸出都是一列和輸入的內積，整層一次算完就是矩陣 × 向量。ChatGPT 這類模型大部分的計算都在做這件事，只是矩陣有幾千乘幾千那麼大。',
+  m:'對應：W 的每一列 = 一個神經元；列的看法 = 每個神經元各自做一次內積。'}
+];
+CH[2].ex=[
+ {k:'生活',h:'購物車結帳',b:'買了 3 顆蘋果、2 瓶牛奶，單價分別是 20 元和 45 元。總金額 = 3×20 + 2×45 = 150 元。發票上的「合計」，其實一直都在算內積：(數量)·(單價)。',
+  m:'對應：對應分量相乘 = 每項小計；再相加 = 合計。'},
+ {k:'生活',h:'斜著拉行李箱',b:'拉桿是斜的，你出的力有一部分往上提，只有沿著地面的那部分在讓箱子前進。物理上「做的功」W = F·d，就是力和位移的內積，只有影子（投影）那部分有用。如果力和移動方向垂直，例如提著袋子水平走路，對前進來說做的功就是 0。',
+  m:'對應：a = 你出的力；b = 前進方向；影子 = 真正有用的力。',
+  pre:{a:[2,2],b:[3,0]},see:'橘色 a = 你拉行李箱的力（斜向上），藍色 b = 箱子前進的方向。綠色影子 = 真正讓箱子前進的那部分力，往上提的那部分完全沒有幫助。'},
+ {k:'生活',h:'為什麼冬天的太陽比較不熱',b:'陽光斜射時，同樣的光會分散到比較大的地面上，所以地面每一塊收到的能量和 cos θ 成正比，也就是陽光方向和地面垂直方向的內積。太陽能板要調整角度「對準」太陽，就是為了讓這個內積最大。',
+  m:'對應：cos θ 越接近 1（越對齊），收到的能量越多。',
+  pre:{a:[2,3],b:[0,2]},see:'藍色 b = 垂直地面的方向，橘色 a = 陽光照來的方向。把 a 拖得越斜，綠色影子越短，地面就越冷。'},
+ {k:'AI',h:'推薦系統：你會喜歡這部電影嗎？',b:'把你的口味寫成向量：(愛看動作片 4 分, 愛看愛情片 1 分)。電影 A 的特徵是 (動作 3, 愛情 0.5)，電影 B 是 (動作 0.5, 愛情 4)。你·A = 12.5，你·B = 6，所以推薦 A 給你。YouTube、Netflix、Spotify 的推薦，核心就是這種內積，只是向量有幾百維。ChatGPT 的注意力機制 (attention) 也用內積判斷哪些詞彼此相關。',
+  m:'對應：內積越大 = 方向越一致 = 越「像」。',
+  pre:{a:[4,1],b:[3,.5]},see:'橘色 a = 你的口味，藍色 b = 電影 A。內積很大，因為方向很一致。試著把 b 改成 (0.5, 4)，也就是電影 B，看內積變多少。'}
+];
+CH[3].ex=[
+ {k:'生活',h:'從訂單直接算出成本和熱量',b:'接續第 2 章的手搖飲店。B 把「訂單」變成「材料用量」，A 再把「材料」變成「成本和熱量」：1 份茶成本 10 元、0 大卡；1 份奶成本 20 元、150 大卡。<br>相乘得到 AB 這張合併好的表，它直接告訴你：一杯奶茶成本 20 元、75 大卡；一杯茶拿鐵成本 25 元、150 大卡。老闆不必每次先算材料再算成本。',
+  m:'對應：AB 的每一欄 = 一種飲料「直接的」成本與熱量（單位：10 元、100 大卡）。順序不能換：BA 等於「把材料當成訂單」，完全沒有意義。',
+  pre:{A:[1,2,0,1.5],B:[1,.5,.5,1],sel:[0,0]},see:'B（灰色虛線）把訂單變成材料，A 再把材料變成成本和熱量。點 AB 的左上角，看「一杯奶茶的成本」怎麼由 A 的第一列（茶、奶的單價）和 B 的第一欄（奶茶配方）算出來。'},
+ {k:'生活',h:'先穿襪子再穿鞋',b:'先穿襪子再穿鞋，和先穿鞋再穿襪子，結果完全不同。變換也一樣：先剪切再旋轉，和先旋轉再剪切，小屋最後的樣子不一樣。這就是為什麼 AB ≠ BA。',
+  m:'對應：B = 先做的動作（寫在右邊），A = 後做的動作。',
+  pre:{A:[0,-1,1,0],B:[1,1,0,1],sel:[0,1]},see:'B = 剪切（先做），A = 轉 90°（後做）。看下面算式裡的 AB 和 BA 有什麼不同。'},
+ {k:'應用',h:'機器手臂和動畫骨架',b:'機器手臂的每個關節都是一個旋轉。指尖的位置 = 肩膀矩陣 × 手肘矩陣 × 手腕矩陣 × 指尖座標。動畫角色的骨架也是這樣一層一層串起來的。先把矩陣乘好，就能用一次運算算出最後的位置。',
+  m:'對應：一連串的動作 = 一連串的矩陣相乘；合併後只剩一個矩陣。'},
+ {k:'AI',h:'為什麼深度學習需要「激活函數」',b:'深度網路是一層疊一層：W₃·W₂·W₁·x。如果層與層之間什麼都不做，這些矩陣可以先乘成一個 W = W₃W₂W₁，就算疊一百層也只等於一層！所以每層之間要夾一個非線性的激活函數（例如 ReLU：負數變 0），網路才能真的變深、學會更複雜的東西。',
+  m:'對應：矩陣相乘可以合併 → 只有線性的話，深度沒有意義。'}
+];
+CH[4].ex=[
+ {k:'生活',h:'放大照片',b:'照片長、寬各放大 2 倍，面積就變成 4 倍，印出來要用 4 倍的紙和墨水。矩陣 [[2, 0], [0, 2]] 的 det = 4。只是把照片轉個方向，det = 1，面積不變；照鏡子左右相反，det = −1。',
+  m:'對應：det = 面積變成幾倍；負號 = 鏡像翻面。',
+  pre:{M:[2,0,0,2]},see:'長寬各 ×2：虛線的單位正方形變成面積 4 的大正方形。'},
+ {k:'生活',h:'雞兔同籠',b:'籠子裡有 10 顆頭、28 隻腳，雞和兔各幾隻？設雞 x 隻、兔 y 隻：x + y = 10，2x + 4y = 28。寫成矩陣就是 M·(x, y) = (10, 28)，其中 M = [[1, 1], [2, 4]]。det = 1×4 − 1×2 = 2 ≠ 0，所以有唯一解，用反矩陣算出 x = 6、y = 4。',
+  m:'對應：第一欄 (1, 2) = 一隻雞的（頭, 腳）；第二欄 (1, 4) = 一隻兔子的（頭, 腳）；解聯立方程 = 乘上反矩陣。',
+  pre:{M:[1,1,2,4]},see:'紅色 = 一隻雞貢獻的 (1 頭, 2 腳)，藍色 = 一隻兔子貢獻的 (1 頭, 4 腳)。兩個方向不同，平行四邊形有面積，所以能分辨出幾雞幾兔。看右邊的反矩陣。'},
+ {k:'生活',h:'雞鴨同籠：det = 0 的意思',b:'換成雞和鴨：都是 1 顆頭、2 隻腳。M = [[1, 1], [2, 2]]，det = 1×2 − 1×2 = 0。只知道 10 顆頭、20 隻腳，根本分不出幾雞幾鴨：6 雞 4 鴨、3 雞 7 鴨都對。兩欄一模一樣，提供的資訊重複了。',
+  m:'對應：det = 0 → 兩欄共線 → 資訊被壓扁 → 無解或無限多解，沒有反矩陣。',
+  pre:{M:[1,1,2,2]},see:'雞（紅）和鴨（藍）的欄完全重疊，平行四邊形被壓成一條線，面積 = 0，右邊顯示沒有反矩陣。'},
+ {k:'應用',h:'影子回不去、照片看不出距離',b:'從影子無法還原立體的物體，因為投影把「深度」那一維壓扁了，就像 det = 0。這也是為什麼單張照片很難準確判斷東西有多遠，手機才要用兩顆鏡頭或光達 (LiDAR) 補回那一維的資訊。',
+  m:'對應：投影 = 降維 = 不可逆。'},
+ {k:'應用',h:'GPS 定位和加密',b:'手機收到好幾顆衛星的訊號，每顆衛星給一條方程式，聯立起來解出你的位置，和解 M·v = w 是同一類問題（真實版本是非線性的，會反覆用線性近似來解）。古典的 Hill 密碼則是用矩陣把訊息打亂，收件人再用反矩陣還原，所以加密用的矩陣 det 不能是 0。',
+  m:'對應：解方程 / 解密 = 乘上反矩陣。'}
+];
+const EXK={'生活':'','應用':'app','AI':'ai'};
+
 /* ---------- widgets ---------- */
 function st(k,label,cls=''){return `<div class="st" id="st-${k}">${label?`<label class="${cls}" for="in-${k}">${label}</label>`:''}<button type="button" data-k="${k}" data-d="-1" aria-label="減 0.5">−</button><input type="number" step="0.5" inputmode="decimal" id="in-${k}" data-k="${k}"><button type="button" data-k="${k}" data-d="1" aria-label="加 0.5">+</button></div>`}
 function inp(k){return `<input type="number" inputmode="decimal" id="in-${k}" data-k="${k}" aria-label="答案">`}
@@ -403,7 +475,8 @@ const pips=()=>Array.from({length:ch().quiz.n},(_,k)=>`<i class="${k<S.q.k||(k==
 function build(){
   const c=ch();
   $('ttl').textContent=`${S.ch+1}. ${c.t}`;
-  $('theory').innerHTML=c.theory;$('cap').textContent=c.cap;
+  $('theory').innerHTML=c.theory;capR();
+  $('ex').innerHTML='<h3>真實世界的例子</h3>'+c.ex.map((e,n)=>`<div class="ex"><span class="et ${EXK[e.k]}">${e.k}</span><h4>${e.h}</h4><p>${e.b}</p><p class="exm">${e.m}</p>${e.pre?`<button class="btn" type="button" data-ex="${n}">放到圖上看</button>`:''}</div>`).join('');
   $('mFree').classList.toggle('on',S.mode==='free');$('mQuiz').classList.toggle('on',S.mode==='quiz');
   if(S.mode==='free'){$('ctl').innerHTML=c.ctrl()+`<div class="row"><button class="btn" type="button" id="rst">重設</button></div>`}
   else{
@@ -412,11 +485,15 @@ function build(){
   }
   render();
 }
+function capR(){const c=ch(),e=S.mode==='free'&&S.ex!=null?c.ex[S.ex]:null;$('cap').textContent=e?'目前在圖上：'+e.h+'。'+e.see:c.cap;$('cap').classList.toggle('on',!!e)}
 function navR(){$('nav').innerHTML=CH.map((c,k)=>`<button type="button" data-ch="${k}" class="${k===S.ch?'on':''} ${S.done[k]?'done':''}"><b>${k+1}</b>${c.nav}</button>`).join('')}
-function go(k,mode='free'){S.ch=k;S.mode=mode;S.q={k:0,solved:false};CH[k].init();navR();build();
+function go(k,mode='free'){S.ex=null;S.ch=k;S.mode=mode;S.q={k:0,solved:false};CH[k].init();navR();build();
   const h='#ch'+(k+1);if(location.hash!==h)history.replaceState(null,'',h)}
 
 /* ---------- events ---------- */
+$('ex').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;const n=+b.dataset.ex;
+  if(S.mode!=='free')go(S.ch,'free');const c=ch();c.init();Object.assign(c.V,JSON.parse(JSON.stringify(c.ex[n].pre)));S.ex=n;capR();render();
+  if(matchMedia('(max-width:860px)').matches)$('sv').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)go(+b.dataset.ch)});
 $('mFree').addEventListener('click',()=>{if(S.mode!=='free')go(S.ch,'free')});
 $('mQuiz').addEventListener('click',()=>{if(S.mode!=='quiz')go(S.ch,'quiz')});
@@ -425,7 +502,7 @@ $('ctl').addEventListener('click',e=>{
   const b=t.closest('button[data-k]');
   if(b){if(S.q?.solved&&S.mode==='quiz')return;const k=b.dataset.k,v=getK(c.V,k)??0;setK(c.V,k,Math.max(-5,Math.min(5,Math.round((v+.5*b.dataset.d)*2)/2)));render();return}
   const cell=t.closest('[data-cell]');if(cell){const n=+cell.dataset.cell;c.V.sel=[n>>1,n&1];render();return}
-  if(t.id==='rst'){c.init();render()}
+  if(t.id==='rst'){c.init();S.ex=null;capR();render()}
   if(t.id==='chk'&&!S.q.solved)result(c.quiz.check(false));
   if(t.id==='none'&&!S.q.solved)result(c.quiz.check(true));
   if(t.id==='nx'){if(S.q.k<c.quiz.n-1){S.q={k:S.q.k+1,solved:false};build()}else go(S.ch,'quiz')}
